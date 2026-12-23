@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "id": "writing",
-  "name": "Writing",
+  "id": "habits",
+  "name": "Habits",
   "version": "1.0.0",
-  "minAidesVersion": "0.5.0",
-  "description": "Polish a paragraph while preserving its meaning.",
+  "minAidesVersion": "0.8.0",
+  "description": "Plan habits and track check-ins, daily targets and streaks in your workspace.",
   "license": "MIT",
-  "skills": [
-    { "id": "example", "name": "Edit prose", "entry": "skills/example/SKILL.md" }
+  "connectors": [
+    { "id": "habits", "name": "Habits", "entry": "connector/habits.json" }
   ]
 }
