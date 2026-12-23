@@ -288,6 +288,339 @@
           "records"
         ]
       }
+    },
+    {
+      "id": "prepare",
+      "name": "Prepare a habit change",
+      "description": "Read overview first. Submit the displayed revision and habit id. Create with a new id, title, start and IANA zone. Days are strings 1 (Mon) to 7 (Sun). Check meets today’s target. For add or set give amount. Optional date for backfills. Edit takes effect tomorrow. Always verify the approved change in overview.",
+      "keywords": [
+        "打卡",
+        "补打",
+        "撤销",
+        "暂停",
+        "归档",
+        "习惯",
+        "habit",
+        "check in",
+        "undo"
+      ],
+      "examples": [
+        "I walked 2 km today",
+        "昨天补打一次卡"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "edit",
+              "pause",
+              "resume",
+              "archive",
+              "check",
+              "add",
+              "set",
+              "undo"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "zone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 7
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "check",
+              "count"
+            ]
+          },
+          "target": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 20
+          },
+          "end": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 10
+          },
+          "remind": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "action",
+          "revision",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "agent",
+        "view"
+      ],
+      "execution": {
+        "adapter": "javascript",
+        "script": "connector/scripts/habits.js",
+        "reads": [
+          "records"
+        ],
+        "proposes": "save"
+      }
+    },
+    {
+      "id": "save",
+      "name": "Commit reviewed habit changes",
+      "description": "Only use the exact proposal returned by prepare. Check the receipt and refresh overview. Never repeat a failed or uncertain write.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "habit",
+                    "day"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "zone": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "plans": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "from": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "days": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "1",
+                            "2",
+                            "3",
+                            "4",
+                            "5",
+                            "6",
+                            "7"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 7
+                      },
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "check",
+                          "count"
+                        ]
+                      },
+                      "target": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000000
+                      },
+                      "unit": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 20
+                      },
+                      "end": {
+                        "type": "string",
+                        "minLength": 0,
+                        "maxLength": 10
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "active",
+                          "paused",
+                          "archived"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "days",
+                      "mode",
+                      "target",
+                      "unit",
+                      "end",
+                      "state"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 128
+                },
+                "remind": {
+                  "type": "boolean"
+                },
+                "time": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 5
+                },
+                "owner": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 48
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "previous": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "alarm": {
+                  "type": "boolean"
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "title",
+                "zone"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "revision",
+          "records"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "create",
+        "update"
+      ],
+      "availability": [
+        "agent",
+        "view"
+      ],
+      "execution": {
+        "adapter": "storage",
+        "slot": "habits",
+        "collection": "records",
+        "action": "commit"
+      },
+      "verification": {
+        "changed": "changed",
+        "revision": "revision"
+      }
     }
   ]
 }

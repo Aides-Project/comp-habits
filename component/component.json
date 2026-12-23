@@ -7,6 +7,20 @@
   "description": "Plan habits and track check-ins, daily targets and streaks in your workspace.",
   "license": "MIT",
   "connectors": [
-    { "id": "habits", "name": "Habits", "entry": "connector/habits.json" }
+    {
+      "id": "habits",
+      "name": "Habits",
+      "entry": "connector/habits.json"
+    }
+  ],
+  "skills": [
+    {
+      "id": "check-in",
+      "name": "Check in",
+      "entry": "skills/check-in/SKILL.md",
+      "requires": [
+        "connector:habits"
+      ]
+    }
   ]
 }

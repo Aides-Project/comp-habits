@@ -23,3 +23,7 @@ node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
 ~~~
 
 The runner has no Intl. Run node tools/zones.mjs with a reviewed Node ICU release to update the bundled IANA offset tables for 2020–2040. They convert the host instant to a civil day only when away from the host context zone. Review changed offsets and run the travel tests before shipping. The matching host zone uses its own civil day. Unknown zones and out-of-range conversions stop rather than guessing.
+
+## Chat
+
+Enable Check in with the connector and select the same dataset as the page. Try “I walked two more kilometres today” or “Mark Friday complete and show my streak.” Ask the Agent to reread after approval. Each operation prepares a single batch at the observed revision, with exact day record versions. Never submit raw records or retry an uncertain increment. Resolve conflicts by refreshing and reviewing again. A check meets the target, set replaces the count, and undo restores the previous value once. Pause and archive take effect today without deleting history. Editing the schedule affects tomorrow or a later start date. Restore an archived plan by resuming it.

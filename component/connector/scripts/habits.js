@@ -132,8 +132,108 @@ function overview(input,sdk) {
   return {revision,items}
 }
 
+function validTime(time) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw Error('Expected HH:mm')
+  return time
+}
+function planFields(input, old, from) {
+  const mode=input.mode??old?.mode??'check'
+  const days=input.days??old?.days??['1','2','3','4','5','6','7']
+  const target=mode==='check'?1:input.target??old?.target
+  const unit=mode==='check'?'':(input.unit??old?.unit??'').trim()
+  const end=input.end??old?.end??''
+  if (!days.length || new Set(days).size!==days.length || days.some(x=>!(/^[1-7]$/).test(x))) throw Error('Invalid weekdays')
+  if (!Number.isSafeInteger(target) || target<1 || target>1000000 || (mode==='count' && !unit)) throw Error('Specify count and unit')
+  if (end && ordinal(end)<ordinal(from)) throw Error('End precedes effective day')
+  return {from,mode,days:[...days].sort(),target,unit,end,state:old?.state??'active'}
+}
+function newHabit(input,sdk) {
+  const zone=(input.zone||sdk.context.timeZone).trim()
+  const start=input.start||today(zone,sdk.context)
+  ordinal(start)
+  if (!input.title?.trim() || !Array.isArray(timelines[zoneIndex[zone]])) throw Error('Provide title and IANA zone')
+  return {kind:'habit',id:input.id,title:input.title.trim(),start,zone,plans:[planFields(input,null,start)],
+    remind:input.remind??false,time:validTime(input.time??'09:00')}
+}
+function revise(h,input,now) {
+  const prior=h.plans.at(-1)
+  if (input.action==='edit') {
+    const tomorrow=stamp(ordinal(now)+1)
+    const from=h.start>tomorrow?h.start:tomorrow
+    const next=planFields(input,prior,from)
+    const title=(input.title??h.title).trim()
+    if (!title) throw Error('Provide a title')
+    return {...h,title,plans:[...h.plans.filter(p=>p.from<from),next],
+      remind:input.remind??h.remind,time:validTime(input.time??h.time)}
+  }
+  // State takes effect at once. Carry a pending target edit forward on resume.
+  const state={pause:'paused',resume:'active',archive:'archived'}[input.action]
+  if (!state) throw Error('Unknown change')
+  const from=h.start>now?h.start:now
+  const active=planAt(h,from)
+  const before=h.plans.filter(p=>p.from<from)
+  const future=h.plans.filter(p=>p.from>from).map(p=>({...p,state}))
+  if (active.state===state) throw Error('Already in requested state')
+  return {...h,plans:[...before,{...active,from,state},...future]}
+}
+
+function logDay(h,input,now,previous) {
+  const date=input.date??now, p=due(h,date)
+  if (!p || date>now) throw Error('Not a scheduled day')
+  const old=previous?.count??0
+  let count
+  switch(input.action) {
+    case 'check': count=Math.max(old,p.target); break
+    case 'set': count=input.amount; break
+    case 'add':
+      if (p.mode!=='count'||!Number.isSafeInteger(input.amount)||input.amount<=0) throw Error('Specify a positive amount')
+      count=old+input.amount
+      break
+    case 'undo':
+      if (previous?.previous===undefined) throw Error('Nothing to undo')
+      count=previous.previous
+      break
+    default: throw Error('Unknown change')
+  }
+  if (!Number.isSafeInteger(count)||count<0||count>1000000000||(p.mode==='check'&&count>1)) throw Error('Invalid value')
+  if (count===old) throw Error('Already recorded')
+  const row={...previous,kind:'day',id:h.id+'.'+date,owner:h.id,title:h.title,zone:h.zone,date,count,alarm:false}
+  if (input.action==='undo') delete row.previous
+  else row.previous=old
+  return row
+}
+
+function prepare(input,sdk) {
+  const {action,id,revision}=input
+  if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id)||!Number.isSafeInteger(revision)) throw Error('Invalid identity or revision')
+  const {rows}=readAll(sdk,{ids:[id]},revision)
+  const create=action==='create'
+  if (create?rows.length:rows[0]?.kind!=='habit') throw Error('Review current habit')
+  let h=create?newHabit(input,sdk):rows[0]
+  const now=today(h.zone,sdk.context)
+  const records=[]
+  let date=now, value=0, unit=''
+  if (['check','set','add','undo'].includes(action)) {
+    date=input.date??now
+    ordinal(date)
+    const previous=readAll(sdk,{ids:[id+'.'+date]},revision).rows[0]
+    if (previous && (previous.kind!=='day'||previous.owner!==id||previous.date!==date)) throw Error('Invalid record')
+    const row=logDay(h,input,now,previous)
+    records.push(row)
+    value=row.count
+    unit=due(h,date).unit
+  } else {
+    if (!create) h=revise(h,input,now)
+    date=action==='edit'||create?h.plans.at(-1).from:now
+    records.push(h)
+  }
+  const batch={records,revision}
+  // Page forms consume the exact same staged batch the Agent sends for review.
+  return {...batch,title:h.title,date,zone:h.zone,value,unit,proposal:{operation:'save',input:batch}}
+}
+
 function main(input,sdk) {
-  return overview(input,sdk)
+  return input.action?prepare(input,sdk):overview(input,sdk)
 }
 
 // Generated offsets from Node ICU tzdata 2026e via tools/zones.mjs

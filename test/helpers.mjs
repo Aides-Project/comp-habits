@@ -19,3 +19,19 @@ export function fixture(rows=[habit],context=clock) {
   }}}
   return sdk
 }
+export function commit(sdk,proposal) {
+  const {records,revision}=proposal.input
+  if (proposal.operation!=='save'||sdk.revision!==revision) throw Error('Conflict')
+  const map=new Map(sdk.rows.map(r=>[r.id,r]))
+  for (const record of records) {
+    if (map.get(record.id)?.version!==record.version) throw Error('Conflict')
+    map.set(record.id,{...record,version:(record.version??0)+1})
+  }
+  sdk.revision++
+  sdk.rows=[...map.values()]
+}
+export function change(sdk,action,fields={}) {
+  const result=main({id:'walk',action,revision:sdk.revision,...fields},sdk)
+  commit(sdk,result.proposal)
+  return result
+}
