@@ -51,8 +51,11 @@ test('The widget projects only remaining items with the same day keys as the vie
   const [item]=main(widget.dataSources[0].input,sdk).items
   const [viewItem]=main(view.dataSources[0].input,sdk).items
   assert.equal(item.dayKey,viewItem.dayKey)
+  assert.equal(item.balance,'3 km')
+  assert.equal(widget.layout[0].title,undefined)
+  assert.deepEqual(widget.layout[0].fields,['title','balance'])
   assert.equal(widget.target,manifest.views[0].id)
-  assert.deepEqual(Object.keys(item).sort(),['date','dayKey','id','remaining','title','unit'])
+  assert.deepEqual(Object.keys(item).sort(),['balance','date','dayKey','id','remaining','title','unit'])
   change(sdk,'check')
   assert.deepEqual(main(widget.dataSources[0].input,sdk),{items:[]})
   assert.equal(connector.operations.filter(o=>o.availability.includes('widget')).length,1)

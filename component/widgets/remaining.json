@@ -16,21 +16,16 @@
     {
       "type": "list",
       "source": "remaining",
-      "title": "@l10n:widget.remaining.name",
       "fields": [
         "title",
-        "remaining",
-        "unit"
+        "balance"
       ],
       "columns": {
         "title": {
           "label": "@l10n:title"
         },
-        "remaining": {
+        "balance": {
           "label": "@l10n:remaining"
-        },
-        "unit": {
-          "label": "@l10n:unit"
         }
       }
     }

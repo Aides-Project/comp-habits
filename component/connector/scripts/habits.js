@@ -126,7 +126,7 @@ function overview(input,sdk) {
       }
     } else if (onlyToday) {
       const p=due(h,now), count=logs.get(now)?.count ?? 0
-      if (p && count<p.target) items.push({id:h.id,dayKey:h.id+'.'+now,date:now,title:h.title,remaining:p.target-count,unit:p.unit})
+      if (p && count<p.target) items.push({id:h.id,dayKey:h.id+'.'+now,date:now,title:h.title,remaining:p.target-count,unit:p.unit,balance:(String(p.target-count)+" "+p.unit).trim()})
     } else {
       const item=describe(h,now,logs)
       if (section==='plans' || item.remaining>0) items.push(item)
