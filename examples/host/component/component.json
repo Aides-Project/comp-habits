@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "host-example",
+  "name": "Host contract example",
+  "version": "1.0.0",
+  "minAidesVersion": "0.8.0",
+  "connectors": [
+    { "id": "files", "name": "Selected files", "entry": "connector/files.json" }
+  ]
+}

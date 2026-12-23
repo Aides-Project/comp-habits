@@ -1,0 +1,27 @@
+{
+  "resources": [{ "id": "source", "type": "directory" }],
+  "operations": [
+    {
+      "id": "inspect",
+      "name": "Inspect selected file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reference": { "type": "string", "format": "reference", "maxLength": 128 }
+        },
+        "required": ["reference"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": { "size": { "type": "integer", "minimum": 0 } },
+        "required": ["size"],
+        "additionalProperties": false
+      },
+      "effects": ["read"],
+      "resources": ["source"],
+      "availability": ["agent", "view"],
+      "execution": { "adapter": "host", "capability": "file", "action": "read", "version": 1 }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "writing",
+  "name": "Writing",
+  "version": "1.0.0",
+  "minAidesVersion": "0.5.0",
+  "description": "Polish a paragraph while preserving its meaning.",
+  "license": "MIT",
+  "skills": [
+    { "id": "example", "name": "Edit prose", "entry": "skills/example/SKILL.md" }
+  ]
+}

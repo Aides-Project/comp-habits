@@ -1,0 +1,7 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  component:
+    uses: Aides-Project/components/.github/workflows/check.yml@e1337eb75ffa3eab055106543100abb69d5bdae2
