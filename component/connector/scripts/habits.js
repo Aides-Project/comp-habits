@@ -72,7 +72,7 @@ function readAll(sdk, query, revision) {
     if (!Number.isSafeInteger(result.revision) || (revision!==undefined && revision!==result.revision)) throw Error('Conflict')
     revision=result.revision
     rows.push(...result.items)
-    if (!result.partial) return {revision,rows}
+    if (result.total!==undefined?rows.length===result.total:!result.partial) return {revision,rows}
     if (!result.items.length) break
   }
   throw Error('Narrow the selection')
@@ -85,7 +85,7 @@ function describe(h, now, logs) {
   const target=p?.target ?? 0
   const progress=p?String(count)+' / '+target+' '+p.unit:'—'
   return {id:h.id,version:h.version,title:h.title,date:now,zone:h.zone,dayKey:h.id+'.'+now,
-    start:h.start,...latest,remind:h.remind,time:h.time,count,progress,
+    status:{active:"●",paused:"Ⅱ",archived:"□"}[latest.state],start:h.start,...latest,remind:h.remind,time:h.time,count,progress,
     remaining:Math.max(0,target-count),streak,scheduled,done,rate:scheduled?done/scheduled:null}
 }
 function overview(input,sdk) {
@@ -97,7 +97,11 @@ function overview(input,sdk) {
   if (!rows.length) return onlyToday?{items:[]}:{items:[],revision}
   const query={filter:{kind:'day',...(id?{owner:id}:{})},where:[{field:'count',op:'gt',value:0}],
     fields:['owner','count','date','id']}
-  if (onlyToday) query.where.push({field:'date',op:'gte',value:[...dates].sort()[0]})
+  if (onlyToday || section==='calendar' || section==='history') {
+    const focus=input.date??[...dates].sort()[0]
+    const from=onlyToday||(section==='history'&&input.date)?focus:stamp(ordinal(focus)-90)
+    query.where.push({field:'date',op:'gte',value:from})
+  }
   for (const day of readAll(sdk,query,revision).rows) {
     if (day.id!==day.owner+'.'+day.date) throw Error('Invalid day key')
     data.get(day.owner)?.set(day.date,day)
@@ -108,12 +112,13 @@ function overview(input,sdk) {
     const now=dates[i], logs=data.get(h.id)
     if (section==='calendar' || section==='history') {
       const middle=ordinal(input.date||now)
-      for (let n=middle-90;n<=middle+30;n++) {
+      const exact=section==='history' && input.date
+      for (let n=exact?middle:middle-90;n<=(exact?middle:middle+30);n++) {
         const date=stamp(n), p=due(h,date)
         if (!p) continue
         const count=logs.get(date)?.count ?? 0
         const title=(count>=p.target?'✓ ':'')+h.title+' '+count+'/'+p.target+' '+p.unit
-        if (section==='history') items.push({id:h.id,date,title:h.title,count,target:p.target,unit:p.unit,zone:h.zone})
+        if (section==='history') items.push({id:h.id,dayKey:h.id+'.'+date,date,title:h.title,count,target:p.target,unit:p.unit,zone:h.zone})
         else {
           if (!calendar.has(date)) calendar.set(date,[])
           calendar.get(date).push(title.trim())
@@ -203,6 +208,34 @@ function logDay(h,input,now,previous) {
   return row
 }
 
+// Aides schedules dated records, not background script writes. Refresh the
+// next fortnight in the same reviewed commit. Unchanged slots keep their
+// identities and versions. Old claims cannot survive a pause or completion.
+function notices(sdk,h,now,records,revision) {
+  const first=h.start>now?h.start:now
+  const dates=Array.from({length:14},(_,i)=>stamp(ordinal(first)+i))
+  const active=readAll(sdk,{filter:{owner:h.id,alarm:true}},revision).rows
+  if (!active.length && !h.remind) return
+  const previous=new Map(active.map(row=>[row.date,row]))
+  if (h.remind) {
+    const ids=dates.map(date=>h.id+'.'+date)
+    for (const row of readAll(sdk,{ids},revision).rows) previous.set(row.date,row)
+  }
+  const changes=new Map(records.filter(r=>r.kind==='day').map(row=>[row.date,row]))
+  for (const date of new Set([...dates,...previous.keys()])) {
+    const old=previous.get(date)
+    const row=changes.get(date)??old
+    const plan=h.remind&&dates.includes(date)&&due(h,date)
+    const alarm=!!plan && (row?.count??0)<plan.target
+    if (!alarm&&!row?.alarm) continue
+    if (row?.alarm===alarm && row.time===h.time && row.title===h.title) continue
+    const slot=row??{id:h.id+'.'+date,kind:'day',owner:h.id,date,zone:h.zone,count:0}
+    if (slot.id!==h.id+'.'+date || slot.owner!==h.id) throw Error('Invalid reminder')
+    Object.assign(slot,{alarm,time:h.time,title:h.title})
+    if (!changes.has(date)) records.push(slot)
+  }
+}
+
 function prepare(input,sdk) {
   const {action,id,revision}=input
   if (!/^[a-zA-Z0-9_-]{1,48}$/.test(id)||!Number.isSafeInteger(revision)) throw Error('Invalid identity or revision')
@@ -227,6 +260,8 @@ function prepare(input,sdk) {
     date=action==='edit'||create?h.plans.at(-1).from:now
     records.push(h)
   }
+  notices(sdk,h,now,records,revision)
+  if (h.plans.length>128 || records.length>32) throw Error('Review dataset capacity')
   const batch={records,revision}
   // Page forms consume the exact same staged batch the Agent sends for review.
   return {...batch,title:h.title,date,zone:h.zone,value,unit,proposal:{operation:'save',input:batch}}

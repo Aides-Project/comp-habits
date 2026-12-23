@@ -1,0 +1,771 @@
+{
+  "presentationVersion": 4,
+  "title": "@l10n:view.habits.name",
+  "state": {
+    "change": "check",
+    "amount": 1,
+    "manage": "pause",
+    "new-days": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "new-mode": "check",
+    "new-target": 1,
+    "new-unit": "",
+    "new-end": "",
+    "new-remind": false,
+    "new-time": "09:00",
+    "edit-days": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "edit-mode": "check",
+    "edit-target": 1,
+    "edit-unit": "",
+    "edit-end": "",
+    "edit-remind": false,
+    "edit-time": "09:00"
+  },
+  "dataSources": [
+    {
+      "id": "today",
+      "operation": "overview",
+      "input": {
+        "section": "today"
+      }
+    },
+    {
+      "id": "plans",
+      "operation": "overview",
+      "input": {
+        "section": "plans"
+      }
+    },
+    {
+      "id": "calendar",
+      "operation": "overview",
+      "input": {
+        "section": "calendar"
+      }
+    },
+    {
+      "id": "notices",
+      "operation": "records",
+      "input": {
+        "filter": {
+          "alarm": true
+        },
+        "sort": "date",
+        "limit": 100
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "create",
+      "input": {
+        "action": "create",
+        "id": "$new.id",
+        "revision": "$data.plans.revision",
+        "start": "$state.new-start",
+        "zone": "$state.new-zone",
+        "title": "$state.new-title",
+        "days": "$state.new-days",
+        "mode": "$state.new-mode",
+        "target": "$state.new-target",
+        "unit": "$state.new-unit",
+        "end": "$state.new-end",
+        "remind": "$state.new-remind",
+        "time": "$state.new-time"
+      },
+      "operation": "prepare",
+      "name": "@l10n:create"
+    },
+    {
+      "id": "check",
+      "input": {
+        "id": "$row.id",
+        "revision": "$data.today.revision",
+        "action": "check",
+        "date": "$row.date"
+      },
+      "operation": "prepare",
+      "name": "@l10n:check"
+    },
+    {
+      "id": "edit",
+      "input": {
+        "id": "$row.id",
+        "revision": "$data.plans.revision",
+        "action": "edit",
+        "title": "$state.edit-title",
+        "days": "$state.edit-days",
+        "mode": "$state.edit-mode",
+        "target": "$state.edit-target",
+        "unit": "$state.edit-unit",
+        "end": "$state.edit-end",
+        "remind": "$state.edit-remind",
+        "time": "$state.edit-time"
+      },
+      "operation": "prepare",
+      "name": "@l10n:edit"
+    },
+    {
+      "id": "log",
+      "input": {
+        "id": "$row.id",
+        "revision": "$data.plans.revision",
+        "action": "$state.change",
+        "date": "$state.day",
+        "amount": "$state.amount"
+      },
+      "operation": "prepare",
+      "name": "@l10n:log"
+    },
+    {
+      "id": "manage",
+      "input": {
+        "id": "$row.id",
+        "revision": "$data.plans.revision",
+        "action": "$state.manage"
+      },
+      "operation": "prepare",
+      "name": "@l10n:manage"
+    },
+    {
+      "id": "save",
+      "input": {
+        "records": "$result.records",
+        "revision": "$result.revision"
+      },
+      "operation": "save",
+      "name": "@l10n:save"
+    }
+  ],
+  "layout": [
+    {
+      "type": "sheet",
+      "title": "@l10n:new",
+      "children": [
+        {
+          "type": "input",
+          "id": "new-title",
+          "title": "@l10n:title",
+          "required": true
+        },
+        {
+          "type": "date",
+          "id": "new-start",
+          "title": "@l10n:start",
+          "required": true
+        },
+        {
+          "type": "input",
+          "id": "new-zone",
+          "title": "@l10n:zone",
+          "required": true
+        },
+        {
+          "type": "segmented",
+          "id": "new-mode",
+          "title": "@l10n:mode",
+          "required": true,
+          "options": [
+            "check",
+            "count"
+          ],
+          "optionLabels": [
+            "@l10n:tick",
+            "@l10n:counter"
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "number",
+              "id": "new-target",
+              "title": "@l10n:target",
+              "required": true,
+              "integer": true
+            },
+            {
+              "type": "input",
+              "id": "new-unit",
+              "title": "@l10n:unit"
+            }
+          ]
+        },
+        {
+          "type": "multiselect",
+          "id": "new-days",
+          "title": "@l10n:days",
+          "required": true,
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ],
+          "optionLabels": [
+            "@l10n:Monday",
+            "@l10n:Tuesday",
+            "@l10n:Wednesday",
+            "@l10n:Thursday",
+            "@l10n:Friday",
+            "@l10n:Saturday",
+            "@l10n:Sunday"
+          ]
+        },
+        {
+          "type": "input",
+          "id": "new-end",
+          "title": "@l10n:end"
+        },
+        {
+          "type": "toggle",
+          "id": "new-remind",
+          "title": "@l10n:remind"
+        },
+        {
+          "type": "time",
+          "id": "new-time",
+          "title": "@l10n:time",
+          "visibleWhen": "new-remind"
+        },
+        {
+          "type": "text",
+          "text": "@l10n:notice"
+        },
+        {
+          "type": "button",
+          "action": "create",
+          "title": "@l10n:create"
+        },
+        {
+          "type": "result",
+          "action": "create",
+          "title": "@l10n:review",
+          "fields": [
+            "title",
+            "date",
+            "zone"
+          ],
+          "columns": {
+            "title": {
+              "label": "@l10n:title"
+            },
+            "date": {
+              "label": "@l10n:date",
+              "format": "date"
+            },
+            "zone": {
+              "label": "@l10n:zone"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "action": "save",
+          "title": "@l10n:save"
+        },
+        {
+          "type": "result",
+          "action": "save",
+          "title": "@l10n:receipt",
+          "fields": [
+            "changed",
+            "revision"
+          ],
+          "columns": {
+            "changed": {
+              "label": "@l10n:changed"
+            },
+            "revision": {
+              "label": "@l10n:revision"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "source": "today",
+      "title": "@l10n:widget.remaining.name",
+      "fields": [
+        "title",
+        "date",
+        "progress",
+        "streak"
+      ],
+      "columns": {
+        "title": {
+          "label": "@l10n:title"
+        },
+        "date": {
+          "label": "@l10n:date",
+          "format": "date"
+        },
+        "progress": {
+          "label": "@l10n:progress"
+        },
+        "streak": {
+          "label": "@l10n:streak"
+        }
+      },
+      "children": [
+        {
+          "type": "button",
+          "action": "check",
+          "title": "@l10n:check"
+        },
+        {
+          "type": "result",
+          "action": "check",
+          "title": "@l10n:review",
+          "fields": [
+            "title",
+            "date",
+            "zone",
+            "value",
+            "unit"
+          ],
+          "columns": {
+            "title": {
+              "label": "@l10n:title"
+            },
+            "date": {
+              "label": "@l10n:date",
+              "format": "date"
+            },
+            "zone": {
+              "label": "@l10n:zone"
+            },
+            "value": {
+              "label": "@l10n:value"
+            },
+            "unit": {
+              "label": "@l10n:unit"
+            }
+          }
+        },
+        {
+          "type": "button",
+          "action": "save",
+          "title": "@l10n:save"
+        }
+      ],
+      "reference": [
+        "title",
+        "date",
+        "progress",
+        "streak"
+      ]
+    },
+    {
+      "type": "text",
+      "text": "@l10n:legend"
+    },
+    {
+      "type": "table",
+      "source": "plans",
+      "title": "@l10n:plans",
+      "fields": [
+        "title",
+        "status",
+        "progress",
+        "rate",
+        "streak",
+        "done",
+        "scheduled",
+        "zone",
+        "date",
+        "start"
+      ],
+      "columns": {
+        "title": {
+          "label": "@l10n:title"
+        },
+        "status": {
+          "label": "@l10n:status"
+        },
+        "progress": {
+          "label": "@l10n:progress"
+        },
+        "rate": {
+          "label": "@l10n:rate",
+          "format": "percent",
+          "scale": 1
+        },
+        "streak": {
+          "label": "@l10n:streak"
+        },
+        "done": {
+          "label": "@l10n:done"
+        },
+        "scheduled": {
+          "label": "@l10n:scheduled"
+        },
+        "zone": {
+          "label": "@l10n:zone",
+          "detail": true
+        },
+        "date": {
+          "label": "@l10n:date",
+          "detail": true
+        },
+        "start": {
+          "label": "@l10n:start",
+          "detail": true
+        }
+      },
+      "children": [
+        {
+          "type": "group",
+          "title": "@l10n:record",
+          "children": [
+            {
+              "type": "date",
+              "id": "day",
+              "title": "@l10n:date",
+              "initialField": "date",
+              "required": true
+            },
+            {
+              "type": "picker",
+              "id": "change",
+              "title": "@l10n:operation",
+              "options": [
+                "check",
+                "add",
+                "set",
+                "undo"
+              ],
+              "optionLabels": [
+                "@l10n:check",
+                "@l10n:add",
+                "@l10n:set",
+                "@l10n:undo"
+              ]
+            },
+            {
+              "type": "number",
+              "id": "amount",
+              "title": "@l10n:amount",
+              "integer": true,
+              "required": true
+            },
+            {
+              "type": "text",
+              "text": "@l10n:correction"
+            },
+            {
+              "type": "button",
+              "action": "log",
+              "title": "@l10n:log"
+            },
+            {
+              "type": "result",
+              "action": "log",
+              "title": "@l10n:review",
+              "fields": [
+                "title",
+                "date",
+                "zone",
+                "value",
+                "unit"
+              ],
+              "columns": {
+                "title": {
+                  "label": "@l10n:title"
+                },
+                "date": {
+                  "label": "@l10n:date",
+                  "format": "date"
+                },
+                "zone": {
+                  "label": "@l10n:zone"
+                },
+                "value": {
+                  "label": "@l10n:value"
+                },
+                "unit": {
+                  "label": "@l10n:unit"
+                }
+              }
+            },
+            {
+              "type": "button",
+              "action": "save",
+              "title": "@l10n:save"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "title": "@l10n:state",
+          "children": [
+            {
+              "type": "segmented",
+              "id": "manage",
+              "title": "@l10n:state",
+              "options": [
+                "pause",
+                "resume",
+                "archive"
+              ],
+              "optionLabels": [
+                "@l10n:pause",
+                "@l10n:resume",
+                "@l10n:archive"
+              ]
+            },
+            {
+              "type": "button",
+              "action": "manage",
+              "title": "@l10n:manage"
+            },
+            {
+              "type": "result",
+              "action": "manage",
+              "title": "@l10n:review",
+              "fields": [
+                "title",
+                "date",
+                "zone"
+              ],
+              "columns": {
+                "title": {
+                  "label": "@l10n:title"
+                },
+                "date": {
+                  "label": "@l10n:date",
+                  "format": "date"
+                },
+                "zone": {
+                  "label": "@l10n:zone"
+                }
+              }
+            },
+            {
+              "type": "button",
+              "action": "save",
+              "title": "@l10n:save"
+            }
+          ]
+        },
+        {
+          "type": "toggle",
+          "id": "show-plan",
+          "title": "@l10n:show"
+        },
+        {
+          "type": "group",
+          "visibleWhen": "show-plan",
+          "title": "@l10n:prospective",
+          "children": [
+            {
+              "type": "input",
+              "id": "edit-title",
+              "title": "@l10n:title",
+              "initialField": "title",
+              "required": true
+            },
+            {
+              "type": "segmented",
+              "id": "edit-mode",
+              "title": "@l10n:mode",
+              "initialField": "mode",
+              "required": true,
+              "options": [
+                "check",
+                "count"
+              ],
+              "optionLabels": [
+                "@l10n:tick",
+                "@l10n:counter"
+              ]
+            },
+            {
+              "type": "row",
+              "children": [
+                {
+                  "type": "number",
+                  "id": "edit-target",
+                  "title": "@l10n:target",
+                  "initialField": "target",
+                  "required": true,
+                  "integer": true
+                },
+                {
+                  "type": "input",
+                  "id": "edit-unit",
+                  "title": "@l10n:unit",
+                  "initialField": "unit"
+                }
+              ]
+            },
+            {
+              "type": "multiselect",
+              "id": "edit-days",
+              "title": "@l10n:days",
+              "initialField": "days",
+              "required": true,
+              "options": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "optionLabels": [
+                "@l10n:Monday",
+                "@l10n:Tuesday",
+                "@l10n:Wednesday",
+                "@l10n:Thursday",
+                "@l10n:Friday",
+                "@l10n:Saturday",
+                "@l10n:Sunday"
+              ]
+            },
+            {
+              "type": "input",
+              "id": "edit-end",
+              "title": "@l10n:end",
+              "initialField": "end"
+            },
+            {
+              "type": "toggle",
+              "id": "edit-remind",
+              "title": "@l10n:remind",
+              "initialField": "remind"
+            },
+            {
+              "type": "time",
+              "id": "edit-time",
+              "title": "@l10n:time",
+              "initialField": "time",
+              "visibleWhen": "edit-remind"
+            },
+            {
+              "type": "text",
+              "text": "@l10n:notice"
+            },
+            {
+              "type": "button",
+              "action": "edit",
+              "title": "@l10n:edit"
+            },
+            {
+              "type": "result",
+              "action": "edit",
+              "title": "@l10n:review",
+              "fields": [
+                "title",
+                "date",
+                "zone"
+              ],
+              "columns": {
+                "title": {
+                  "label": "@l10n:title"
+                },
+                "date": {
+                  "label": "@l10n:date",
+                  "format": "date"
+                },
+                "zone": {
+                  "label": "@l10n:zone"
+                }
+              }
+            },
+            {
+              "type": "button",
+              "action": "save",
+              "title": "@l10n:save"
+            }
+          ]
+        }
+      ],
+      "reference": [
+        "title",
+        "progress",
+        "streak",
+        "done",
+        "scheduled"
+      ]
+    },
+    {
+      "type": "result",
+      "action": "save",
+      "title": "@l10n:receipt",
+      "fields": [
+        "changed",
+        "revision"
+      ],
+      "columns": {
+        "changed": {
+          "label": "@l10n:changed"
+        },
+        "revision": {
+          "label": "@l10n:revision"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": "@l10n:range"
+    },
+    {
+      "type": "calendar",
+      "source": "calendar",
+      "fields": [
+        "date",
+        "title"
+      ],
+      "accessibility": "@l10n:range"
+    },
+    {
+      "type": "list",
+      "source": "notices",
+      "title": "@l10n:alarms",
+      "fields": [
+        "title",
+        "date",
+        "time",
+        "zone"
+      ],
+      "columns": {
+        "title": {
+          "label": "@l10n:title"
+        },
+        "date": {
+          "label": "@l10n:date",
+          "format": "date"
+        },
+        "time": {
+          "label": "@l10n:time"
+        },
+        "zone": {
+          "label": "@l10n:zone"
+        }
+      }
+    }
+  ],
+  "emptyState": "@l10n:empty",
+  "errorState": "@l10n:error"
+}

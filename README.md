@@ -27,3 +27,18 @@ The runner has no Intl. Run node tools/zones.mjs with a reviewed Node ICU releas
 ## Chat
 
 Enable Check in with the connector and select the same dataset as the page. Try “I walked two more kilometres today” or “Mark Friday complete and show my streak.” Ask the Agent to reread after approval. Each operation prepares a single batch at the observed revision, with exact day record versions. Never submit raw records or retry an uncertain increment. Resolve conflicts by refreshing and reviewing again. A check meets the target, set replaces the count, and undo restores the previous value once. Pause and archive take effect today without deleting history. Editing the schedule affects tomorrow or a later start date. Restore an archived plan by resuming it.
+
+## Page and widget
+
+Use New habit to set the start date, IANA zone and weekdays. Select all seven for a daily plan. For a counter enter a whole-number target and unit. Leave the ISO end date blank to continue indefinitely. Select a remaining item to meet its target. Under All habits select a row to enter a specific count, undo or backfill on a scheduled date, change the schedule, pause, resume or archive. Review the staged day and proposed change, save, and confirm the refreshed row and receipt. The widget shows outstanding items only. Its title opens the linked page in the same binding. It never submits a write.
+
+Enable reminders only by choice. To receive them, set up the due record rule for records on the receiving device in Aides. Keep previews off for privacy, set the budget, and grant system notifications. Every approved save with reminders enabled schedules the next 14 calendar days, starting today or the later start date. Check in or save the plan to extend the window. Pausing, archiving or turning reminders off cancels pending slots. The host uses the habit's saved local time, skips missing civil times and takes the first repeated time. Re-enable an exhausted rule explicitly.
+
+English is the source and fallback. Simplified Chinese is included. The host handles appearance, fonts, offline and permission states. Automatic views never call a model. Per-operation limits apply to large datasets. A query reads at most 500 rows per page, seven pages of check-ins and one page of habits within the runner budget. A partial read fails instead of reporting a truncated rate. Export and retain a backup before reorganizing a large collection. Each plan stores up to 128 segments. Review host approval limits before large changes.
+
+For reproducible checks, use the tested tools checkout and a clean build. Test the declared operation contracts with the first command. The second requires an explicit absolute AIDES_DEBUG_SERVER path to a disposable debug AidesServer with sibling AidesComponentRunner. It creates and removes a temporary workspace, pairs synthetic devices and uses the next minute for a private reminder. No model, external account or system notification display is involved.
+
+~~~sh
+node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts.json
+node test/isolated.mts dist/habits-1.0.0.zip
+~~~

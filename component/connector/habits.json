@@ -225,7 +225,9 @@
         "read"
       ],
       "availability": [
-        "script"
+        "script",
+        "view",
+        "automation"
       ],
       "execution": {
         "adapter": "storage",
@@ -620,6 +622,55 @@
       "verification": {
         "changed": "changed",
         "revision": "revision"
+      }
+    },
+    {
+      "id": "remaining",
+      "name": "Remaining today",
+      "input": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "string",
+            "enum": [
+              "remaining"
+            ]
+          }
+        },
+        "required": [
+          "section"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "widget"
+      ],
+      "execution": {
+        "adapter": "javascript",
+        "script": "connector/scripts/habits.js",
+        "reads": [
+          "records"
+        ]
+      }
+    }
+  ],
+  "notices": [
+    {
+      "id": "due",
+      "slot": "habits",
+      "collection": "records",
+      "dateField": "date",
+      "titleField": "title",
+      "timeField": "time",
+      "zoneField": "zone",
+      "when": {
+        "alarm": true
       }
     }
   ]

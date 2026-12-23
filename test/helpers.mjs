@@ -15,7 +15,7 @@ export function fixture(rows=[habit],context=clock) {
       Object.entries(request.filter||{}).every(([key,value])=>row[key]===value)&&
       (request.where||[]).every(({field,op,value})=>op==='gt'?row[field]>value:row[field]>=value))
     const items=found.slice(request.offset,request.offset+request.limit)
-    return {items:structuredClone(items),revision:sdk.revision,partial:request.offset+items.length<found.length}
+    return {items:structuredClone(items),revision:sdk.revision,total:found.length,partial:items.length<found.length}
   }}}
   return sdk
 }

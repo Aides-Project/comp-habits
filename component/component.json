@@ -22,5 +22,25 @@
         "connector:habits"
       ]
     }
+  ],
+  "views": [
+    {
+      "id": "habits",
+      "name": "Habits",
+      "entry": "views/habits.json",
+      "requires": [
+        "connector:habits"
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "id": "remaining",
+      "name": "Remaining today",
+      "entry": "widgets/remaining.json",
+      "requires": [
+        "connector:habits"
+      ]
+    }
   ]
 }

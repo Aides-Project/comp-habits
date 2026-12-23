@@ -1,0 +1,406 @@
+[
+  {
+    "connector": "habits",
+    "operation": "overview",
+    "caller": "agent",
+    "input": {
+      "section": "plans"
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "agent",
+    "input": {
+      "id": "s1",
+      "action": "check",
+      "revision": 0
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "agent",
+    "input": {
+      "id": "s1",
+      "action": "add",
+      "revision": 0,
+      "amount": 3
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "agent",
+    "input": {
+      "id": "s1",
+      "action": "add",
+      "revision": 0,
+      "amount": -3
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "agent",
+    "input": {
+      "id": "s1",
+      "action": "check",
+      "revision": 0,
+      "date": "2026-02-29"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "agent",
+    "input": {
+      "id": "s1",
+      "action": "check"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "agent",
+    "input": {
+      "id": "s1",
+      "action": "delete",
+      "revision": 0
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "agent",
+    "input": {
+      "revision": 0,
+      "records": [
+        {
+          "id": "s1.2026-03-02",
+          "kind": "day",
+          "title": "Walk",
+          "owner": "s1",
+          "date": "2026-03-02",
+          "zone": "UTC",
+          "count": 1,
+          "alarm": false
+        }
+      ]
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "agent",
+    "input": {
+      "records": [
+        {
+          "id": "s1.2026-03-02",
+          "kind": "day",
+          "title": "Walk",
+          "owner": "s1",
+          "date": "2026-03-02",
+          "zone": "UTC",
+          "count": 1,
+          "alarm": false
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "agent",
+    "input": {
+      "revision": 0,
+      "records": []
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "overview",
+    "caller": "view",
+    "input": {
+      "section": "plans"
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "view",
+    "input": {
+      "id": "s1",
+      "action": "check",
+      "revision": 0
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "view",
+    "input": {
+      "id": "s1",
+      "action": "add",
+      "revision": 0,
+      "amount": 3
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "view",
+    "input": {
+      "id": "s1",
+      "action": "add",
+      "revision": 0,
+      "amount": -3
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "view",
+    "input": {
+      "id": "s1",
+      "action": "check",
+      "revision": 0,
+      "date": "2026-02-29"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "view",
+    "input": {
+      "id": "s1",
+      "action": "check"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "view",
+    "input": {
+      "id": "s1",
+      "action": "delete",
+      "revision": 0
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "view",
+    "input": {
+      "revision": 0,
+      "records": [
+        {
+          "id": "s1.2026-03-02",
+          "kind": "day",
+          "title": "Walk",
+          "owner": "s1",
+          "date": "2026-03-02",
+          "zone": "UTC",
+          "count": 1,
+          "alarm": false
+        }
+      ]
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "view",
+    "input": {
+      "records": [
+        {
+          "id": "s1.2026-03-02",
+          "kind": "day",
+          "title": "Walk",
+          "owner": "s1",
+          "date": "2026-03-02",
+          "zone": "UTC",
+          "count": 1,
+          "alarm": false
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "view",
+    "input": {
+      "revision": 0,
+      "records": []
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "widget",
+    "input": {
+      "revision": 0,
+      "records": [
+        {
+          "id": "s1.2026-03-02",
+          "kind": "day",
+          "title": "Walk",
+          "owner": "s1",
+          "date": "2026-03-02",
+          "zone": "UTC",
+          "count": 1,
+          "alarm": false
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "widget",
+    "input": {
+      "id": "s1",
+      "action": "check",
+      "revision": 0
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "automation",
+    "input": {
+      "revision": 0,
+      "records": [
+        {
+          "id": "s1.2026-03-02",
+          "kind": "day",
+          "title": "Walk",
+          "owner": "s1",
+          "date": "2026-03-02",
+          "zone": "UTC",
+          "count": 1,
+          "alarm": false
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "automation",
+    "input": {
+      "id": "s1",
+      "action": "check",
+      "revision": 0
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "save",
+    "caller": "script",
+    "input": {
+      "revision": 0,
+      "records": [
+        {
+          "id": "s1.2026-03-02",
+          "kind": "day",
+          "title": "Walk",
+          "owner": "s1",
+          "date": "2026-03-02",
+          "zone": "UTC",
+          "count": 1,
+          "alarm": false
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "prepare",
+    "caller": "script",
+    "input": {
+      "id": "s1",
+      "action": "check",
+      "revision": 0
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "remaining",
+    "caller": "widget",
+    "input": {
+      "section": "remaining"
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "remaining",
+    "caller": "widget",
+    "input": {
+      "section": "history"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "overview",
+    "caller": "widget",
+    "input": {
+      "section": "plans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "records",
+    "caller": "agent",
+    "input": {},
+    "expect": "deny"
+  },
+  {
+    "connector": "habits",
+    "operation": "records",
+    "caller": "automation",
+    "input": {},
+    "expect": "accept"
+  },
+  {
+    "connector": "habits",
+    "operation": "records",
+    "caller": "script",
+    "input": {
+      "filter": {
+        "kind": "day"
+      }
+    },
+    "expect": "accept"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "presentationVersion": 4,
+  "title": "@l10n:widget.remaining.name",
+  "target": "habits",
+  "refresh": 300,
+  "dataSources": [
+    {
+      "id": "remaining",
+      "operation": "remaining",
+      "input": {
+        "section": "remaining"
+      }
+    }
+  ],
+  "layout": [
+    {
+      "type": "list",
+      "source": "remaining",
+      "title": "@l10n:widget.remaining.name",
+      "fields": [
+        "title",
+        "remaining",
+        "unit"
+      ],
+      "columns": {
+        "title": {
+          "label": "@l10n:title"
+        },
+        "remaining": {
+          "label": "@l10n:remaining"
+        },
+        "unit": {
+          "label": "@l10n:unit"
+        }
+      }
+    }
+  ],
+  "emptyState": "@l10n:clear",
+  "errorState": "@l10n:offline"
+}

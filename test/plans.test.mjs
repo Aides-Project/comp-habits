@@ -45,3 +45,10 @@ test('Pinned pagination never silently truncates or crosses a revision',()=>{
   sdk.operations.read=(id,q)=>{if(q.offset) sdk.revision++;return read(id,q)}
   assert.throws(()=>main({section:'plans'},sdk),/Conflict/)
 })
+test('A requested historical day projects that day only and never substitutes a rest day',()=>{
+  const sdk=fixture([habit,...data(['2026-03-02','2026-03-04'])])
+  const read=date=>main({section:'history',id:'walk',date},sdk).items
+  assert.equal(read('2026-03-02').length,1)
+  assert.equal(read('2026-03-02')[0].dayKey,'walk.2026-03-02')
+  assert.equal(read('2026-03-03').length,0)
+})
