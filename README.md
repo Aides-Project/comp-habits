@@ -1,44 +1,150 @@
 # Habits
 
-Habits uses a local Aides dataset for scheduled targets and check-ins. Requires Aides 0.8.0 or newer. Select a separate dataset in each Area. No credentials, files, network, models or third-party services are required.
+## Overview
 
-A plan applies on its inclusive start date and on selected weekdays (Monday 1 to Sunday 7). Each version has an inclusive effective day and optional inclusive end. Each habit uses its own fixed time zone. A trip does not move its dates. The report counts scheduled days through today, including an unfinished today, but only breaks a streak once the day has closed. Off days, paused and archived intervals never count. The calendar covers 90 previous and 30 upcoming days around the requested date.
+Use Habits to track a routine in your Aides workspace. You can check off a
+habit like stretching or work toward a count like walking three kilometres.
+The **Remaining today** widget shows what you still have left to do.
 
-## Data and compatibility
+## Features
 
-Dataset habits v1 has a records collection. Each habit owns a history of plan segments. A day's ID joins the habit ID and its civil date with a dot. Dataset revisions pin reads. Version conflicts and incomplete reads must be resolved before reporting success. Remove access by disabling the Area, revoking the binding or uninstalling. Aides keeps your records after removal. Use its dataset controls to export, back up and manage retention. There is no migration for this initial release. Future upgrades must validate a copy and preserve the previous readable dataset until the replacement is verified.
+- Schedule a habit every day or on selected weekdays. Each habit keeps its
+  original time zone when you travel. The start and optional end dates both
+  count if they fall on scheduled days.
+- Review your completion rate and streak. An unfinished target counts toward
+  today's completion rate, but your streak lasts until the day ends. Rest
+  days and periods when a habit is paused or archived are excluded.
+- Browse the calendar from 90 days before the selected date to 30 days after
+  it. Correct past check-ins on scheduled days or undo the last change.
+- Change the schedule from tomorrow or a later start date. Pause or archive
+  a habit today and use **Resume** to bring it back with its history intact.
+
+## Getting started
+
+1. Install Habits from the official signed catalog in Aides. Add it to an
+   Area and select a separate Habits dataset for that Area.
+2. Open **Habits** and choose **New habit**. Enter a name, start date and
+   time zone such as `Asia/Shanghai`. Pick the weekdays, or all seven for a
+   daily habit. Leave the end date blank for an ongoing plan.
+3. Choose **Check off** or **Count**. For a count, enter a whole-number
+   daily target and a unit. Choose **Review new habit**, check the details
+   and select **Save reviewed change**.
+4. Select a remaining item on the Habits page to meet its target, or choose
+   a row under **All habits** to record a specific amount. Review the date
+   and proposed change before saving. Check the receipt and refreshed row.
+
+The widget is read-only. Select its title to open the page for the same
+dataset. To log progress in Chat, enable **Check in** with the Habits
+connector and choose the same dataset.
+
+## Examples
+
+- Set a daily **Walk** target of 3 km. With no distance logged yet, choose
+  **Add** and enter 2. After you save, the widget shows 1 km left. If you
+  entered the wrong distance, **Set total** replaces that day's count.
+- Schedule **Stretch** on Monday, Wednesday and Friday. If you completed
+  all three days, your three-day streak carries through the weekend and
+  stays intact while you still have time to check in on Monday.
+- In Chat, try “I walked two more kilometres today” or “Mark Friday complete
+  for Stretch and show my streak.” Confirm the habit and date, then ask
+  Aides to reread the result after approval.
+
+## Requirements
+
+Use Aides 0.8.0 or later. The page and widget work without a model, network
+connection to an external service, or separate account. Chat requires a
+configured model. English is the default and fallback language. Simplified
+Chinese is also available.
+
+When your habit and host use different time zones, conversions cover
+2020–2040. Aides stops if it cannot resolve a date or read the full result.
+For large collections, narrow the selection and export a backup before
+reorganizing records.
+
+## Permissions
+
+Allow the Habits connector to read the selected workspace dataset and to
+create or update records for approved changes. No external credentials or
+file access are required. If another device changed a record, refresh and
+review the proposal again. If a response is lost, check the original receipt
+and current count before doing anything else. Repeating an increment can
+count it twice.
+
+Reminders are optional. Choose **Set reminders** and a local time. On the
+receiving device, allow system notifications and set up a private due-record
+rule for the Habits records in Aides. Set a budget and keep previews off for
+privacy. Re-enable the rule if its budget runs out.
+
+Each approved save with reminders enabled schedules due days in a 14-day
+window starting today or on the later start date. Check in or save the plan
+again to extend it. Aides skips times that do not exist during a clock change
+and uses the first occurrence of a repeated time. Pausing, archiving or
+turning reminders off cancels pending reminders.
+
+Disable the Area, revoke the binding or uninstall Habits to remove access.
+Aides retains the records. Use its dataset controls for export, backups and
+retention.
 
 ## Development
 
-Use Node 24.12+ and a compatible checkout of Aides-Project/components. Set AIDES_COMPONENT_CLI to its absolute cli/index.mts path. Production installation requires the signed official catalog. Only use a disposable debug host and synthetic data for local archives.
+Use Node.js 24.12 or later and the revision of
+[Aides components](https://github.com/Aides-Project/components) pinned in
+the workflows. Set `AIDES_COMPONENT_CLI` to the absolute path of its
+`cli/index.mts`. Run these commands from a clean checkout.
 
 ~~~sh
 node "$AIDES_COMPONENT_CLI" inspect component
 node "$AIDES_COMPONENT_CLI" validate component
 node "$AIDES_COMPONENT_CLI" locales component
 node "$AIDES_COMPONENT_CLI" test component
+node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts.json
 node --test test/*.test.mjs
 node "$AIDES_COMPONENT_CLI" package component dist
 node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
 ~~~
 
-The runner has no Intl. Run node tools/zones.mjs with a reviewed Node ICU release to update the bundled IANA offset tables for 2020–2040. They convert the host instant to a civil day only when away from the host context zone. Review changed offsets and run the travel tests before shipping. The matching host zone uses its own civil day. Unknown zones and out-of-range conversions stop rather than guessing.
-
-## Chat
-
-Enable Check in with the connector and select the same dataset as the page. Try “I walked two more kilometres today” or “Mark Friday complete and show my streak.” Ask the Agent to reread after approval. Each operation prepares a single batch at the observed revision, with exact day record versions. Never submit raw records or retry an uncertain increment. Resolve conflicts by refreshing and reviewing again. A check meets the target, set replaces the count, and undo restores the previous value once. Pause and archive take effect today without deleting history. Editing the schedule affects tomorrow or a later start date. Restore an archived plan by resuming it.
-
-## Page and widget
-
-Use New habit to set the start date, IANA zone and weekdays. Select all seven for a daily plan. For a counter enter a whole-number target and unit. Leave the ISO end date blank to continue indefinitely. Select a remaining item to meet its target. Under All habits select a row to enter a specific count, undo or backfill on a scheduled date, change the schedule, pause, resume or archive. Review the staged day and proposed change, save, and confirm the refreshed row and receipt. The widget shows outstanding items only. Its title opens the linked page in the same binding. It never submits a write.
-
-Enable reminders only by choice. To receive them, set up the due record rule for records on the receiving device in Aides. Keep previews off for privacy, set the budget, and grant system notifications. Every approved save with reminders enabled schedules the next 14 calendar days, starting today or the later start date. Check in or save the plan to extend the window. Pausing, archiving or turning reminders off cancels pending slots. The host uses the habit's saved local time, skips missing civil times and takes the first repeated time. Re-enable an exhausted rule explicitly.
-
-English is the source and fallback. Simplified Chinese is included. The host handles appearance, fonts, offline and permission states. Automatic views never call a model. Per-operation limits apply to large datasets. A query reads at most 500 rows per page, seven pages of check-ins and one page of habits within the runner budget. A partial read fails instead of reporting a truncated rate. Export and retain a backup before reorganizing a large collection. Each plan stores up to 128 segments. Review host approval limits before large changes.
-
-For reproducible checks, use the tested tools checkout and a clean build. Test the declared operation contracts with the first command. The second requires an explicit absolute AIDES_DEBUG_SERVER path to a disposable debug AidesServer with sibling AidesComponentRunner. It creates and removes a temporary workspace, pairs synthetic devices and uses the next minute for a private reminder. No model, external account or system notification display is involved.
+GitHub Releases document changes. Official installations use the signed
+catalog. Use local archives only with synthetic data on a disposable debug
+host. For the optional smoke test, set `AIDES_DEBUG_SERVER` to the absolute
+path of a debug AidesServer with AidesComponentRunner beside it.
 
 ~~~sh
-node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts.json
 node test/isolated.mts dist/habits-1.0.0.zip
 ~~~
+
+The test creates and removes a temporary workspace, pairs synthetic devices
+and schedules a private reminder for the next minute. It uses no model or
+external account and does not display a system notification.
+
+### Data and compatibility
+
+The `habits` v1 dataset has a `records` collection. Each habit stores up to
+128 plan segments. Each segment has an inclusive effective date and uses
+weekdays 1 through 7, starting with Monday. A day key joins the habit ID
+and civil date with a dot. Chat and the page prepare one batch at the
+observed revision with exact day record versions. Never submit raw records.
+
+Pin all reads to one revision. Budget one page of habits and up to seven
+pages of check-ins at 500 rows per page. Reject partial totals and resolve
+version conflicts before reporting success. Review host approval limits
+before large changes. Version 1 needs no migration. Future migrations must
+validate a copy and retain the previous readable dataset until verification
+succeeds.
+
+The runner lacks `Intl`. To update the bundled IANA offsets, run
+`node tools/zones.mjs` with a reviewed Node ICU release. Review changed
+offsets and run the travel tests before shipping. A matching host zone uses
+the host's civil day directly. Unknown zones and out-of-range conversions
+fail explicitly.
+
+## Contributing
+
+Follow the [contribution guide](CONTRIBUTING.md) and
+[development checklist](AGENTS.md). Include a synthetic regression case,
+permission and compatibility changes, and the verified package digest.
+Keep generated archives out of Git. Record user-visible changes in the
+[changelog](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE). Keep the copyright and permission notice in copies.

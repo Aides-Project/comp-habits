@@ -1,7 +1,13 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## Unreleased
 
-- Add daily and weekly plans, time-zone-aware calendar projections, completion rates and streaks.
-- Prepare shared, version-checked Chat and page changes for creation, check-ins, backfills, undo, prospective edits, pause and archive.
-- Add the native page, read-only remaining widget, English and Simplified Chinese messages and optional device-specific reminders.
+## 1.0.0
+
+### Added
+
+- Plan daily habits or choose weekdays. Track completion rates and streaks on a calendar that follows each habit’s time zone.
+- Create habits, check in, correct earlier dates and undo changes in Chat or on the Habits page. Both check record versions before saving.
+- Change future schedules, pause habits or archive them while keeping past check-ins.
+- See outstanding targets in the read-only Remaining today widget and opt into reminders on a chosen device.
+- Use the native Habits page and widget in English or Simplified Chinese.
