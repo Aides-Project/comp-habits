@@ -1,0 +1,29 @@
+name: Component release showcase
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version without v (leave blank for all verified versions)
+        type: string
+      apply:
+        description: Apply verified changes after reviewing the preview
+        type: boolean
+        default: false
+  schedule:
+    - cron: '35 */12 * * *'
+permissions: {}
+jobs:
+  reconcile:
+    if: >-
+      github.repository_owner_id == '368857922' &&
+      startsWith(github.repository, 'Aides-Project/comp-') &&
+      github.event.repository.visibility == 'public' && !github.event.repository.fork &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
+    uses: Aides-Project/components/.github/workflows/showcase-component.yml@828107a216a45b46ed651277db66817246dd186d
+    with:
+      apply: ${{ github.event_name == 'schedule' || inputs.apply == true }}
+      version: ${{ inputs.version || '' }}
+      limit: '100'
