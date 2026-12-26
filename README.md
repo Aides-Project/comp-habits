@@ -93,10 +93,7 @@ retention.
 
 ## Development
 
-Use Node.js 24.12 or later and a revision of
-[Aides components](https://github.com/Aides-Project/components) that supports
-Chat summaries. The current workflow pin predates this feature. Set `AIDES_COMPONENT_CLI` to the absolute path of its
-`cli/index.mts`. Run these commands from a clean checkout.
+Use Node.js 24.12 or later and the [pinned component tools](.github/workflows/check.yml) with `chatSummary` v1 support. Set `AIDES_COMPONENT_CLI` to the absolute path of `cli/index.mts` in that checkout. Run these commands in a clean checkout.
 
 ~~~sh
 node "$AIDES_COMPONENT_CLI" inspect component
