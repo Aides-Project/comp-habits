@@ -9,6 +9,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import c from '../component/connector/habits.json' with {type:'json'}
+import habits from '../component/views/habits.json' with {type:'json'}
 const path=process.argv[2], executable=process.env.AIDES_DEBUG_SERVER, cli=process.env.AIDES_COMPONENT_CLI
 assert(path && executable && isAbsolute(executable) && cli && isAbsolute(cli))
 const checked=JSON.parse(execFileSync(process.execPath,[cli,'verify',path,path+'.sha256','--json'],{encoding:'utf8'}))
@@ -49,7 +50,7 @@ try {
   assert(token)
   const area=randomUUID().toUpperCase()
   await call('areas',{name:'Disposable area',icon:'book',id:area})
-  const api=(action:string,fields={})=>call('components/manage',{action,...(['catalog','bind','invoke','approve','page'].includes(action)?{hostCapabilities:{file:1,format:1}}:{}),...fields})
+  const api=(action:string,fields={})=>call('components/manage',{action,...(['catalog','bind','invoke','approve','page','automate'].includes(action)?{hostCapabilities:{file:1,format:1,chatSummary:1}}:{}),...fields})
   const catalog=()=>api('catalog',{area})
   const edit=async(action:string,fields:object)=>api(action,{revision:(await catalog()).revision,...fields})
   const {workspaceID,installations}=await catalog()
@@ -89,6 +90,9 @@ try {
     })
     assert(['denied','failed','conflict'].includes(result.status))
   }
+  await assertDenied(()=>api('page',{...base(),hostCapabilities:{file:1,format:1}}))
+  assert.deepEqual((await api('page',base())).page.chat,habits.chat)
+  console.log('Old client denied, chat summary declaration verified')
   const notices=()=>api('notices',{workspace:workspaceID})
   const dueTime=new Date(Date.now()+65000).toISOString().slice(11,16)
   await edit('automate',{binding:connector.id,name:'Private reminders',operation:'records',notice:'due',target:pair.deviceID,time:dueTime,trigger:'record',timeZone:'UTC',budget:12,input:{},preview:false})
@@ -149,10 +153,15 @@ try {
   expectOK(await save(first,true,id))
   token=peer.token
   await assertDenied(()=>save(second))
-  assert.equal((await read()).items[0].count,1)
+  const partial=(await read()).items[0]
+  assert.equal(partial.count,1)
+  assert.equal(partial.progress,'1 / 3 km')
+  assert.equal(partial.date,d)
+  assert.equal(partial.zone,'UTC')
   token=pair.token
   console.log('Two paired clients, stale change rejected, replay idempotent')
-  console.log('Check',await write({action:'check'}))
+  console.log('Check',await write({action:'check',date:partial.date}))
+  assert.equal((await read()).items[0].progress,'3 / 3 km')
   assert.equal((await read('remaining')).items.length,0)
   console.log('Undo',await write({action:'undo'}))
   assert.equal((await read('remaining')).items[0].remaining,2)
