@@ -274,7 +274,92 @@
         "additionalProperties": false
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "zone": {
+                  "type": "string"
+                },
+                "progress": {
+                  "type": "string"
+                },
+                "streak": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "status": {
+                  "type": "string"
+                },
+                "rate": {
+                  "type": "number"
+                },
+                "scheduled": {
+                  "type": "integer"
+                },
+                "done": {
+                  "type": "integer"
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "integer"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "end": {
+                  "type": "string"
+                },
+                "remind": {
+                  "type": "boolean"
+                },
+                "time": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "date"
+              ]
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "revision"
+        ]
       },
       "effects": [
         "read"

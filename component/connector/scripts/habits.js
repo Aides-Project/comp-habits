@@ -77,16 +77,19 @@ function readAll(sdk, query, revision) {
   }
   throw Error('Narrow the selection')
 }
+function progressText(count,plan) {
+  return plan?(String(count)+' / '+plan.target+' '+plan.unit).trim():'—'
+}
 function describe(h, now, logs) {
   const p=due(h,now)
   const latest=h.plans[h.plans.length-1]
   const {scheduled,done,streak}=statistics(h,now,logs)
   const count=logs.get(now)?.count ?? 0
   const target=p?.target ?? 0
-  const progress=p?String(count)+' / '+target+' '+p.unit:'—'
+  const progress=progressText(count,p)
   return {id:h.id,version:h.version,title:h.title,date:now,zone:h.zone,dayKey:h.id+'.'+now,
     status:{active:"●",paused:"Ⅱ",archived:"□"}[latest.state],start:h.start,...latest,remind:h.remind,time:h.time,count,progress,
-    remaining:Math.max(0,target-count),streak,scheduled,done,rate:scheduled?done/scheduled:null}
+    remaining:Math.max(0,target-count),streak,scheduled,done,...(scheduled?{rate:done/scheduled}:{})}
 }
 function overview(input,sdk) {
   const {section,id}=input
@@ -118,7 +121,7 @@ function overview(input,sdk) {
         if (!p) continue
         const count=logs.get(date)?.count ?? 0
         const title=(count>=p.target?'✓ ':'')+h.title+' '+count+'/'+p.target+' '+p.unit
-        if (section==='history') items.push({id:h.id,dayKey:h.id+'.'+date,date,title:h.title,count,target:p.target,unit:p.unit,zone:h.zone})
+        if (section==='history') items.push({id:h.id,dayKey:h.id+'.'+date,date,title:h.title,count,target:p.target,unit:p.unit,zone:h.zone,progress:progressText(count,p)})
         else {
           if (!calendar.has(date)) calendar.set(date,[])
           calendar.get(date).push(title.trim())

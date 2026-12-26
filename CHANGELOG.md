@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.1.0
+
+### Added
+
+- See dated habit progress in Chat, including partial counts and streaks when available. Check-ins still require review before saving.
+- Show progress against the target in effect on each historical date. This version requires Aides 0.8.3 or later.
+
 ## 1.0.0
 
 ### Added

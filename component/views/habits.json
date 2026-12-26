@@ -1,6 +1,21 @@
 {
   "presentationVersion": 4,
   "title": "@l10n:view.habits.name",
+  "chat": [
+    {
+      "mode": "summary",
+      "connector": "habits",
+      "operation": "overview",
+      "layout": "list",
+      "fields": [
+        "items.title",
+        "items.date",
+        "items.zone",
+        "items.progress",
+        "items.streak"
+      ]
+    }
+  ],
   "state": {
     "change": "check",
     "amount": 1,
@@ -420,7 +435,7 @@
           "label": "@l10n:scheduled"
         },
         "zone": {
-          "label": "@l10n:zone",
+          "label": "@l10n:habit.zone",
           "detail": true
         },
         "date": {

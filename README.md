@@ -37,6 +37,12 @@ The widget is read-only. Select its title to open the page for the same
 dataset. To log progress in Chat, enable **Check in** with the Habits
 connector and choose the same dataset.
 
+Ask “How far have I walked today?” to see a progress card from the
+authorized Habits overview. The card shows a snapshot for the habit’s local
+date. Open Habits for current values. In Chat, check the proposed date,
+time zone and new total before approving a change. If midnight has passed,
+confirm which day to log. Opening a card never checks you in.
+
 ## Examples
 
 - Set a daily **Walk** target of 3 km. With no distance logged yet, choose
@@ -51,10 +57,10 @@ connector and choose the same dataset.
 
 ## Requirements
 
-Use Aides 0.8.0 or later. The page and widget work without a model, network
-connection to an external service, or separate account. Chat requires a
-configured model. English is the default and fallback language. Simplified
-Chinese is also available.
+Use Aides 0.8.3 or later with Chat summary support. The page and widget
+work without a model, network connection to an external service, or
+separate account. Chat requires a configured model. English is the default
+and fallback language. Simplified Chinese is also available.
 
 When your habit and host use different time zones, conversions cover
 2020–2040. Aides stops if it cannot resolve a date or read the full result.
@@ -87,9 +93,9 @@ retention.
 
 ## Development
 
-Use Node.js 24.12 or later and the revision of
-[Aides components](https://github.com/Aides-Project/components) pinned in
-the workflows. Set `AIDES_COMPONENT_CLI` to the absolute path of its
+Use Node.js 24.12 or later and a revision of
+[Aides components](https://github.com/Aides-Project/components) that supports
+Chat summaries. The current workflow pin predates this feature. Set `AIDES_COMPONENT_CLI` to the absolute path of its
 `cli/index.mts`. Run these commands from a clean checkout.
 
 ~~~sh
@@ -109,7 +115,7 @@ host. For the optional smoke test, set `AIDES_DEBUG_SERVER` to the absolute
 path of a debug AidesServer with AidesComponentRunner beside it.
 
 ~~~sh
-node test/isolated.mts dist/habits-1.0.0.zip
+node test/isolated.mts dist/habits-1.1.0.zip
 ~~~
 
 The test creates and removes a temporary workspace, pairs synthetic devices

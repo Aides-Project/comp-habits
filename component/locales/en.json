@@ -71,7 +71,8 @@
   "prospective": "Schedule changes start tomorrow or on a later start date.",
   "range": "Calendar · Past 90 days and next 30 days",
   "alarms": "Reminder dates",
-  "empty": "Add a habit to start tracking.",
+  "empty": "No matching habits for this selection.",
   "clear": "Nothing left today.",
-  "offline": "Refresh or check access to Habits."
+  "offline": "Refresh or check access to Habits.",
+  "habit.zone": "Habit time zone"
 }
